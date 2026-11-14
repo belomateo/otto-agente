@@ -18,15 +18,17 @@ export type NavKey =
 // no mostrar el link: la base tiene que devolver 403 si igual se pide la ruta o la API a mano
 // (paneles ya lo hizo para clientes/catálogo/conocimiento/bitácora/configuración; turnos queda
 // abierto a cualquier aprobado a propósito).
-export const NAV_ITEMS: { key: NavKey; href: string; label: string; soloAdmin?: boolean }[] = [
-  { key: 'bandeja', href: '/bandeja', label: 'Bandeja' },
-  { key: 'atencion', href: '/atencion', label: 'Atención humana' },
-  { key: 'turnos', href: '/turnos', label: 'Turnos' },
-  { key: 'clientes', href: '/clientes', label: 'Clientes', soloAdmin: true },
-  { key: 'conocimiento', href: '/conocimiento', label: 'Conocimiento', soloAdmin: true },
-  { key: 'catalogo', href: '/catalogo', label: 'Catálogo', soloAdmin: true },
-  { key: 'bitacora', href: '/bitacora', label: 'Bitácora', soloAdmin: true },
-  { key: 'configuracion', href: '/configuracion', label: 'Configuración', soloAdmin: true },
+// Rediseño (14/11): el menú se agrupa por tema. Solo cambia cómo se ve: rutas y permisos, igual.
+export type GrupoNav = 'Conversaciones' | 'Agenda' | 'Lucía' | 'Ajustes';
+export const NAV_ITEMS: { key: NavKey; href: string; label: string; grupo: GrupoNav; soloAdmin?: boolean }[] = [
+  { key: 'bandeja', href: '/bandeja', label: 'Charlas', grupo: 'Conversaciones' },
+  { key: 'atencion', href: '/atencion', label: 'Atención humana', grupo: 'Conversaciones' },
+  { key: 'turnos', href: '/turnos', label: 'Turnos', grupo: 'Agenda' },
+  { key: 'clientes', href: '/clientes', label: 'Clientes', grupo: 'Agenda', soloAdmin: true },
+  { key: 'conocimiento', href: '/conocimiento', label: 'Lo que sabe Lucía', grupo: 'Lucía', soloAdmin: true },
+  { key: 'catalogo', href: '/catalogo', label: 'Catálogo y precios', grupo: 'Lucía', soloAdmin: true },
+  { key: 'bitacora', href: '/bitacora', label: 'Bitácora', grupo: 'Lucía', soloAdmin: true },
+  { key: 'configuracion', href: '/configuracion', label: 'Configuración', grupo: 'Ajustes', soloAdmin: true },
 ];
 
 /** Los que entran en la barra inferior de mobile, al lado de «Más»; el resto va en la hoja. */

@@ -427,7 +427,7 @@ export function ChatThread({ variante, conversacionId }: { variante: 'desktop' |
         </div>
       )}
 
-      <div ref={listaRef} className={`flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto ${compacto ? 'p-4' : 'px-7 py-5.5'}`}>
+      <div ref={listaRef} className={`flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto bg-[#EFEAE2] ${compacto ? 'p-3' : 'px-10 py-5'}`}>
         {charla.mensajes.length === 0 ? (
           <EstadoVacio titulo="Todavía no hay mensajes" texto="Cuando el cliente escriba, los mensajes aparecen acá." />
         ) : (
@@ -437,7 +437,7 @@ export function ChatThread({ variante, conversacionId }: { variante: 'desktop' |
             const esUltimoLucia = m.id === ultimoLuciaId;
             return (
               <div key={m.id} className="contents">
-                {!compacto && nuevoDia && <span className="self-center rounded-pill bg-[#EFEBE3] px-3 py-[3px] text-[14px] text-grafito md:text-xs">{separador(m.fecha)}</span>}
+                {!compacto && nuevoDia && <span className="my-1 self-center rounded-otto bg-lino px-3 py-1 text-xs text-grafito shadow-[0_1px_1px_rgba(23,26,31,.08)]">{separador(m.fecha)}</span>}
                 {m.autor === 'cliente' ? (
                   <BurbujaCliente texto={contenidoDeBurbuja(m)} hora={m.hora} />
                 ) : m.autor === 'mostrador' ? (
@@ -460,7 +460,7 @@ export function ChatThread({ variante, conversacionId }: { variante: 'desktop' |
         </div>
       )}
 
-      <div className={`flex items-center gap-2.5 border-t border-borde bg-lino ${compacto ? 'px-3.5 pb-[22px] pt-2.5' : 'px-6 py-3.5'}`}>
+      <div className={`flex items-center gap-2.5 border-t border-borde bg-hueso ${compacto ? 'px-3.5 pb-[22px] pt-2.5' : 'px-6 py-3'}`}>
         <input ref={inputFotoRef} type="file" accept={TIPOS_FOTO_ACEPTADOS} className="hidden" onChange={onFotoElegida} />
         {!compacto ? (
           <>
@@ -531,12 +531,12 @@ export function ChatThread({ variante, conversacionId }: { variante: 'desktop' |
             disabled={enviando}
             placeholder="Escribí tu respuesta (/ para respuestas rápidas)"
             aria-label="Respuesta del equipo"
-            className={`min-w-0 flex-1 border border-borde bg-lino outline-none focus:border-cobre disabled:bg-hueso disabled:text-[#8A8578] ${compacto ? 'rounded-pill px-3.5 py-2.5 text-[14px] md:text-[13.5px]' : 'rounded-otto px-3.5 py-2.5 text-sm'}`}
+            className={`min-w-0 flex-1 border border-borde bg-lino outline-none focus:border-cobre disabled:bg-hueso disabled:text-[#8A8578] ${compacto ? 'rounded-pill px-3.5 py-2.5 text-[14px] md:text-[13.5px]' : 'rounded-pill px-4 py-2.5 text-sm'}`}
           />
           </div>
         ) : (
           <div
-            className={`min-w-0 flex-1 truncate text-[#8A8D94] ${compacto ? 'rounded-pill px-3.5 py-2.5 text-[14px] md:text-[13.5px]' : 'rounded-otto px-3.5 py-2.5 text-sm'}`}
+            className={`min-w-0 flex-1 truncate text-[#8A8D94] ${compacto ? 'rounded-pill px-3.5 py-2.5 text-[14px] md:text-[13.5px]' : 'rounded-pill px-4 py-2.5 text-sm'}`}
             style={{ background: '#F3F0EA', border: '1px solid #E6E1D8' }}
           >
             {charla.estado === 'cerrada' ? 'Esta charla está cerrada.' : 'Tomá la charla para responder.'}
