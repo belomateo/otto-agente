@@ -125,7 +125,8 @@ export class BaseEnMemoria implements Db {
       return s.length ? [{ enviado_at: s[0].enviado_at }] : [];
     }
     // agruparRafaga (21/10): las últimas salientes, marcando cuáles son el texto fijo de demora.
-    if (sql.startsWith("select enviado_at, coalesce(contenido = (select translate(valor")) {
+    // Desde el 12/11 compara con varios textos fijos (`contenido in (...)`); acá alcanza con el de demora.
+    if (sql.startsWith("select enviado_at, coalesce(contenido")) {
       const demora = this.textos.texto_demora?.replace(/[¿¡]/g, "");
       const tope = Number(sql.match(/limit (\d+)/)?.[1] ?? 1);
       return this.mensajes.filter((m) => m.direccion === "saliente").sort((a, b) => ms(b.enviado_at) - ms(a.enviado_at))

@@ -38,7 +38,7 @@ Deno.test("cuerpoClaude: el principal con herramientas y una corrección a mitad
   });
   assertEquals(c.system, [
     { type: "text", text: "PROMPT" },
-    { type: "text", text: NOTA_CLAUDE_HERRAMIENTAS, cache_control: { type: "ephemeral" } },
+    { type: "text", text: NOTA_CLAUDE_HERRAMIENTAS, cache_control: { type: "ephemeral", ttl: "1h" } }, // 1 hora: el comienzo fijo de Lucía (22/11)
     { type: "text", text: "CONTEXTO" },
   ]);
   assertEquals(c.messages.map((m) => m.role), ["user", "assistant", "user", "assistant", "user"]);

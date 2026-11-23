@@ -10,9 +10,10 @@
 export type PrecioModelo = { entradaPorMillon: number; entradaCacheadaPorMillon: number; salidaPorMillon: number };
 
 export const PRECIOS: Record<string, PrecioModelo> = {
-  // Anthropic (lista del 6/10/2026; Haiku: hasta 100K tokens de entrada, su caché estimado a 0,1×).
+  // Anthropic (página de precios, revisada el 22/11/2026: la lectura de caché de Sonnet 5.5 y Opus 5.5 es 0,05× la
+  // entrada; Haiku, hasta 100K tokens de entrada). Lo escrito en caché (1,25× o 2× con 1 hora) se estima a precio normal.
   "claude-opus-5-5": { entradaPorMillon: 4, entradaCacheadaPorMillon: 0.2, salidaPorMillon: 20 },
-  "claude-sonnet-5-5": { entradaPorMillon: 2, entradaCacheadaPorMillon: 0.2, salidaPorMillon: 10 },
+  "claude-sonnet-5-5": { entradaPorMillon: 2, entradaCacheadaPorMillon: 0.1, salidaPorMillon: 10 },
   "claude-haiku-5-5": { entradaPorMillon: 0.1, entradaCacheadaPorMillon: 0.01, salidaPorMillon: 0.5 },
   "gpt-6.1-sol": { entradaPorMillon: 2, entradaCacheadaPorMillon: 0.1, salidaPorMillon: 10 },
   "gpt-6-sol": { entradaPorMillon: 2, entradaCacheadaPorMillon: 0.2, salidaPorMillon: 10 },

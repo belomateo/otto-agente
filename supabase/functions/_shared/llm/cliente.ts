@@ -371,7 +371,10 @@ export function cuerpoClaude(p: PeticionClaude) {
     fijo = Math.min(1, system.length);
     system.splice(fijo, 0, { type: "text", text: NOTA_CLAUDE_HERRAMIENTAS });
   }
-  if (system.length) system[fijo].cache_control = { type: "ephemeral" };
+  // 22/11 (costo): con herramientas (Lucía) el comienzo fijo es el mismo en todas las charlas. Con 5 minutos se volvía a
+  // escribir (a 25 veces el precio de leerlo) cada vez que pasaban 5 minutos sin mensajes: 338 veces en una semana.
+  // Con 1 hora (escribir cuesta el doble, se paga con dos lecturas) quedaban 18. El resto del turno sigue a 5 minutos.
+  if (system.length) system[fijo].cache_control = p.herramientas?.length ? { type: "ephemeral", ttl: "1h" } : { type: "ephemeral" };
   const haiku = p.model.includes("haiku");
   const esfuerzo = p.esfuerzo === "minimal" ? "low" : p.esfuerzo;
   // Sin razonar: Haiku lo apaga con "disabled" y Sonnet 5.5 con "between_tools"; Opus 5.5 no se puede
