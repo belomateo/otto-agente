@@ -14,7 +14,7 @@ import { assert, assertEquals, assertRejects, assertStringIncludes } from "jsr:@
 import { calendarioDeEnsayo } from "../../supabase/functions/_shared/herramientas/tipos.ts";
 import { costoTranscripcionUsd } from "../../supabase/functions/_shared/llm/precios.ts";
 import { transcribir } from "../../supabase/functions/_shared/llm/transcripcion.ts";
-import { agruparRafaga, AUDIO_SIN_ESCUCHAR, etiquetaDeAudio } from "../../supabase/functions/_shared/turno/rafaga.ts";
+import { agruparRafaga, AUDIO_SIN_ESCUCHAR, etiquetaDeAudio, MAXIMO_DEMORAS_REINTENTADAS } from "../../supabase/functions/_shared/turno/rafaga.ts";
 import { correrTurno } from "../../supabase/functions/_shared/turno/turno.ts";
 import type { AccesoStorage } from "../../supabase/functions/_shared/whatsapp/medios.ts";
 import { prepararParaEnviar } from "../../supabase/functions/_shared/whatsapp/preparar.ts";
@@ -239,16 +239,18 @@ simulada("ráfaga: el texto fijo de demora no cuenta como respuesta, lo que el c
   assertEquals(r.ultimaSalienteAt?.toISOString(), hace(2));
 });
 
-simulada("ráfaga: con cuatro demoras seguidas deja de reintentar lo viejo (una foto que falla siempre no la traba para siempre)", async () => {
+// 16/11: el tope pasó de 3 a 10 demoras seguidas (MAXIMO_DEMORAS_REINTENTADAS), por la caída de ese día.
+simulada("ráfaga: pasado el tope de demoras seguidas deja de reintentar lo viejo (una foto que falla siempre no la traba para siempre)", async () => {
   const db = new BaseEnMemoria();
   db.textos.texto_demora = "Perdón la demora. ¿Me lo escribís de nuevo?";
   const hace = (s: number) => new Date(AHORA.getTime() - s * 1000).toISOString();
   const ida = (contenido: string, s: number) => db.agregarMensaje({ direccion: "entrante", tipo: "texto", contenido, enviado_at: hace(s) });
   const demora = (s: number) => db.agregarMensaje({ direccion: "saliente", tipo: "texto", contenido: "Perdón la demora. Me lo escribís de nuevo?", enviado_at: hace(s) });
-  ida("uno", 9), demora(8), ida("dos", 7), demora(6), ida("tres", 5), demora(4);
-  assertEquals((await agruparRafaga(db, CHARLA, AHORA)).texto, "uno\ndos\ntres"); // tres demoras: se reintenta todo
-  ida("cuatro", 3), demora(2), ida("cinco", 1);
-  assertEquals((await agruparRafaga(db, CHARLA, AHORA)).texto, "cinco"); // la cuarta: arranca después de ella
+  const textos = Array.from({ length: MAXIMO_DEMORAS_REINTENTADAS }, (_, i) => `mensaje ${i + 1}`);
+  textos.forEach((t, i) => (ida(t, 100 - 2 * i), demora(99 - 2 * i)));
+  assertEquals((await agruparRafaga(db, CHARLA, AHORA)).texto, textos.join("\n")); // hasta el tope: se reintenta todo
+  ida("otro", 3), demora(2), ida("último", 1);
+  assertEquals((await agruparRafaga(db, CHARLA, AHORA)).texto, "último"); // una más que el tope: arranca después de ella
 });
 
 const turno = (db: BaseEnMemoria, fetcher: typeof fetch) =>
