@@ -550,6 +550,8 @@ async function validarHueco(
     duracionMin,
     diasConfeccion: tipo === 'prueba_final' ? 1 : DIAS_CONFECCION_POR_DEFECTO,
     diasSimultaneos,
+    // 26/11 (Sofía): la prueba final toma los otros probadores a la misma hora (ver ReglasAgenda.sinEscalonado).
+    sinEscalonado: tipo === 'prueba_final',
   };
   const ocupados: Ocupado[] = (ocupadosFilas.data ?? [])
     .filter((t) => t.id !== excluirTurno)
