@@ -36,3 +36,18 @@ Deno.test("sin la regla (el panel) se ofrece cualquier hora y cualquier día", (
   const r = huecos(false, "2026-11-27");
   assertEquals(r[0], "2026-11-02 10:00");
 });
+
+// 26/11 (Sofía): el viernes 4/12 el probador 1 estaba lleno de pruebas finales cada 15 minutos y los otros probadores no
+// tomaban ninguna, por el escalonado. La prueba final no se escalona: a esa hora va al siguiente probador libre.
+Deno.test("prueba final: con el probador 1 ocupado a esa hora, se ofrece el probador 2 a la misma hora", () => {
+  const dos = franjas.map((f) => ({ ...f, probadores: 2 }));
+  const r = (sinEscalonado: boolean) =>
+    calcularHuecos({ ...reglas(false), franjas: dos, duracionMin: 15, escalonadoMin: 15, sinEscalonado }, [
+      { probador: 1, inicio: new Date("2026-11-27T11:00:00-03:00"), fin: new Date("2026-11-27T11:15:00-03:00") },
+    ], {
+      desde: "2026-11-27", hasta: "2026-11-27", ahora: new Date("2026-10-22T12:00:00-03:00"), fechaEvento: null, tz: TZ,
+      cerrados: new Set(), bloqueos: [],
+    }).huecos.filter((h) => h.inicio === new Date("2026-11-27T11:00:00-03:00").toISOString());
+  assertEquals(r(true).map((h) => h.probador), [2]);
+  assertEquals(r(false), []); // los demás tipos siguen escalonados
+});

@@ -65,6 +65,10 @@ export type ReglasAgenda = {
   // probadores estén disponibles en cada slot. En esos días el paso entre slots es la duración
   // del turno (no escalonadoMin) y se ofrecen todos los probadores libres en el mismo instante.
   diasSimultaneos: readonly number[];
+  // Prueba final (Sofía, 26/11): es corta y no hace falta recibir a un cliente por vez, así que puede arrancar a la
+  // misma hora que otro turno, en otro probador. Con el escalonado, el probador 1 lleno de pruebas cada 15 minutos
+  // dejaba sin horarios a los otros dos aunque estuvieran vacíos.
+  sinEscalonado?: boolean;
 };
 
 export type PedidoHuecos = {
@@ -188,7 +192,7 @@ export function calcularHuecos(reglas: ReglasAgenda, ocupados: Ocupado[], p: Ped
         // Filtro de escalonado: en días normales, dos turnos nunca arrancan a menos de
         // escalonadoMin entre sí (el equipo recibe un cliente por vez). En días simultáneos
         // no aplica: dos clientes pueden entrar al mismo tiempo en probadores distintos.
-        if (!esSimultaneo && ocupados.some((o) => Math.abs(o.inicio.getTime() - inicio.getTime()) < escalonadoMs)) continue;
+        if (!esSimultaneo && !reglas.sinEscalonado && ocupados.some((o) => Math.abs(o.inicio.getTime() - inicio.getTime()) < escalonadoMs)) continue;
         const fin = new Date(inicio.getTime() + duracionMs);
         for (let probador = 1; probador <= f.probadores; probador++) {
           if (ocupados.some((o) => o.probador === probador && pisa(o, inicio, fin))) continue;
@@ -298,6 +302,7 @@ async function leerReglas(db: Db, tipo: TipoTurno): Promise<ReglasAgenda> {
     diasConfeccion: await diasConfeccion(db, tipo),
     diasSimultaneos,
     pruebaFinal: tipo === "prueba_final" ? await ventanaPruebaFinal(db) : null,
+    sinEscalonado: tipo === "prueba_final",
   };
 }
 
