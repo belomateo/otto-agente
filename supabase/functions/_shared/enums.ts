@@ -69,7 +69,7 @@ export const MOTIVOS_SIN_MENSAJE: readonly MotivoDerivacion[] = ["reclamo", "cli
 // (15/9): nada en el schema de la herramienta se lo impedía — el modelo podía llamar
 // derivar_a_persona con motivo evento_inminente por su cuenta, tomando un atajo que se saltea
 // buscar_horarios/agendar_turno (donde el código SÍ guarda la fecha del evento) y el texto fijo
-// aprobado. evento_inminente lo decide _shared/turno/derivacion_dura.ts o las herramientas de
+// aprobado. evento_inminente lo deciden las herramientas de
 // agenda (herramientas/derivacion.ts); barandilla_doble y sin_respuesta/timeout los decide
 // turno.ts después de que el LLM ya dejó de responder o de que una barandilla volvió a saltar;
 // fallo_tecnico (0044, logica) lo decide el procesamiento de cola_trabajos, fuera de un turno

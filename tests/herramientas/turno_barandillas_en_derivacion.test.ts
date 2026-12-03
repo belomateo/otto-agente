@@ -300,7 +300,7 @@ prueba("reclamo con la fila de contexto_agente vacía: cae al respaldo de códig
     calendario: calendarioDeEnsayo, derivacionTel: null, fetcher: principalQueDeriva("reclamo", { principal: 0 }),
   });
   assertEquals(resultado.derivo, true);
-  assertEquals(resultado.mensajesAlCliente, ["Te leo. Esto lo sigue alguien del local: en un rato te escriben."]);
+  assertEquals(resultado.mensajesAlCliente, ["Disculpá las molestias, lo vamos a solucionar lo más pronto posible. Soy un agente de IA y solo doy turnos: por cualquier cuestión urgente, llamá al local al +54 9 341 253-5409."]);
 });
 
 
@@ -818,16 +818,18 @@ prueba("corporativo: lo deriva Lucía (sin filtro de palabras) y sale su propio 
 //    puede leerse como precio (54, 341, 239).
 const TEXTO_CON_TELEFONO = "Para un evento tan cercano, lo mejor es que te comuniques directo con el local al +54 9 341 239 2502: ya les avisé, así te ayudan a resolverlo enseguida.";
 
-prueba("evento hoy o mañana ya en la ficha: sale el texto propio y no se deriva (5/10, 17/11)", async ({ ctx, sql, clienteId, conversacionId }) => {
+// 2/12 (Mateo): con el evento mañana en la ficha, el aviso salía antes de leer el mensaje, preguntara lo que
+// preguntara (Gisela: «alquilan solo zapatos?»). Ahora contesta Lucía; el aviso lo manda buscar_horarios si pide turno.
+prueba("evento hoy o mañana ya en la ficha: el aviso del local ya no sale antes de leer el mensaje (2/12)", async ({ ctx, sql, clienteId, conversacionId }) => {
   await sql.query("update contexto_agente set valor = $1 where clave = 'texto_evento_inminente'", [TEXTO_CON_TELEFONO]);
   await sql.query("update clientes set fecha_evento = $2 where id = $1", [clienteId, "2030-06-04"]); // mañana
-  await insertarEntrante(sql, conversacionId, "hola, necesito un traje");
+  await insertarEntrante(sql, conversacionId, "alquilan solo zapatos?");
   const resultado = await correrTurno(ctx.db, {
     clienteId: ctx.cliente.id, telefono: ctx.cliente.telefono, conversacionId, ahora: AHORA, tz: TZ,
     calendario: calendarioDeEnsayo, derivacionTel: null, fetcher: fetcherSoloExtractor(),
   });
-  assertEquals(resultado.derivo, false); // 17/11 (Sofía): ya no se deriva, se le dice que se acerque al local
-  assertEquals(resultado.mensajesAlCliente.join(" "), TEXTO_CON_TELEFONO);
+  assertEquals(resultado.derivo, false);
+  assertEquals(resultado.mensajesAlCliente.includes(TEXTO_CON_TELEFONO), false);
 });
 
 prueba("evento hoy o mañana por buscar_horarios: el texto con el teléfono pasa las barandillas tal cual (5/10)", async ({ ctx, sql, conversacionId }) => {

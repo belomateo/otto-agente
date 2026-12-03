@@ -73,7 +73,8 @@ export const reprogramarTurno: Herramienta<Args> = {
     if (!enFranja.ok) {
       return rechazo("fuera_de_horario", `Ese horario queda fuera de los horarios de turnos: ${enFranja.motivo}. Ofrecé otro de buscar_horarios.`);
     }
-    const probadores = candidatos.map((c) => c.probador).filter((p) => p <= enFranja.franja.probadores);
+    // La prueba final toma turnos en todos los probadores y en uno extra (0125): su hueco ya viene de la agenda.
+    const probadores = candidatos.map((c) => c.probador).filter((p) => tipo === "prueba_final" || p <= enFranja.franja.probadores);
     if (probadores.length === 0) {
       return rechazo(
         "fuera_de_horario",

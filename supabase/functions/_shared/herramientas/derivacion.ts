@@ -18,6 +18,9 @@ import type { ContextoHerramienta, Efectos } from "./tipos.ts";
 export const CLAVE_TEXTO_EVENTO_INMINENTE = "texto_evento_inminente";
 export const CLAVE_TEXTO_DERIVACION_DURA_GENERICA = "texto_derivacion_dura_generica";
 export const CLAVE_TEXTO_DERIVACION_RECLAMO = "texto_derivacion_reclamo";
+// 2/12 (Sofía): el de reclamo pasó a pedir disculpas y dar el teléfono del local; el descuento
+// sigue con el texto de antes, en su propia clave (0126).
+export const CLAVE_TEXTO_DERIVACION_DESCUENTO = "texto_derivacion_descuento";
 export const CLAVE_TEXTO_DERIVACION_FALLO = "texto_derivacion_fallo";
 // corporativo: la regla 12 pide juntar cinco datos (cuántas personas, rubro, prendas actuales,
 // logo, proveedor) ANTES de que el equipo llame. Pero corporativo/uniforme son derivación dura
@@ -46,7 +49,9 @@ const RESPALDOS = {
   [CLAVE_TEXTO_EVENTO_INMINENTE]:
     "Como tu evento es en estos días y la agenda de turnos antes de esa fecha ya está completa, te recomiendo que te acerques cuanto antes al local, en España 764. El horario es: {horario} Te atienden por orden de llegada, aunque los turnos ya agendados tienen prioridad. El equipo va a hacer todo lo posible para conseguirte alguna alternativa, aunque sin poder asegurarte la disponibilidad: depende del talle de cada persona y solo se puede ver personalmente en el local.",
   [CLAVE_TEXTO_DERIVACION_DURA_GENERICA]: "Te paso con alguien del equipo para que te ayude con esto. En un rato te escriben.",
-  [CLAVE_TEXTO_DERIVACION_RECLAMO]: "Te leo. Esto lo sigue alguien del local: en un rato te escriben.",
+  [CLAVE_TEXTO_DERIVACION_RECLAMO]:
+    "Disculpá las molestias, lo vamos a solucionar lo más pronto posible. Soy un agente de IA y solo doy turnos: por cualquier cuestión urgente, llamá al local al +54 9 341 253-5409.",
+  [CLAVE_TEXTO_DERIVACION_DESCUENTO]: "Te leo. Esto lo sigue alguien del local: en un rato te escriben.",
   [CLAVE_TEXTO_DERIVACION_FALLO]: "Se me complicó de este lado. Ya avisé a alguien del local y en un rato te escriben.",
   [CLAVE_TEXTO_DERIVACION_CORPORATIVO]:
     "Los pedidos para empresas y uniformes los sigue un equipo aparte de Mr Otto, y ya les avisé. Para que te contacten con todo listo, ¿para cuántas personas sería?",

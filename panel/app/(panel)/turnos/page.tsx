@@ -432,7 +432,9 @@ function Grilla({
   onAbrir: (id: string | null) => void;
   onCambio: () => void;
 }) {
-  const probadores = Array.from({ length: agenda.probadores ?? 1 }, (_, i) => i + 1);
+  // Una columna más si ese día hay una prueba final en el probador extra (0125, pedido de Sofía 2/12).
+  const columnas = Math.max(agenda.probadores ?? 1, ...agenda.turnos.map((t) => t.probador));
+  const probadores = Array.from({ length: columnas }, (_, i) => i + 1);
   // El rótulo «SIN TURNOS» va una sola vez por tramo: en el primer probador que lo tiene.
   const rotulados = new Set<string>();
   const abierto = agenda.turnos.find((t) => t.id === abiertoId);
@@ -443,7 +445,7 @@ function Grilla({
         <div className="w-14 flex-none" />
         {probadores.map((p) => (
           <div key={p} className="flex-1 text-center">
-            Probador {p}
+            {p > (agenda.probadores ?? 1) ? 'Extra · prueba final' : `Probador ${p}`}
           </div>
         ))}
       </div>
