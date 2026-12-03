@@ -51,3 +51,21 @@ Deno.test("prueba final: con el probador 1 ocupado a esa hora, se ofrece el prob
   assertEquals(r(true).map((h) => h.probador), [2]);
   assertEquals(r(false), []); // los demás tipos siguen escalonados
 });
+
+// 2/12 (audios de Sofía): «si el evento es el 5, se mide el 4, en el hueco que sea o en otro probador; no podemos
+// adelantar turnos». Con los 3 probadores llenos ese día, va al probador extra; con todos llenos, no hay otro día.
+Deno.test("prueba final: con los probadores llenos va al extra del mismo día, nunca antes", async () => {
+  const { conProbadorExtra } = await import("../../supabase/functions/_shared/agenda/huecos.ts");
+  const r = { ...reglas(true), franjas: conProbadorExtra(franjas, 3), duracionMin: 15, sinEscalonado: true };
+  const lleno = (probadores: number[]) => probadores.map((probador) => ({
+    probador, inicio: new Date("2026-12-04T10:00:00-03:00"), fin: new Date("2026-12-04T19:00:00-03:00"),
+  }));
+  const pedir = (ocupados: ReturnType<typeof lleno>) => calcularHuecos(r, ocupados, {
+    desde: "2026-11-25", hasta: "2026-12-04", ahora: new Date("2026-11-24T12:00:00-03:00"), fechaEvento: "2026-12-05", tz: TZ,
+    cerrados: new Set(), bloqueos: [],
+  }).huecos;
+  const conLugar = pedir(lleno([1, 2, 3]));
+  assertEquals(conLugar.length > 0, true);
+  assertEquals(conLugar.every((x) => x.probador === 4 && x.inicio.startsWith("2026-12-04")), true);
+  assertEquals(pedir(lleno([1, 2, 3, 4])), []); // todo lleno: no se ofrece el 3 ni antes
+});

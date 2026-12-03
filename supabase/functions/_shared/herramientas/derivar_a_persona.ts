@@ -45,6 +45,7 @@ import { diasEntre, fechaLocal, sumarDias } from "../tiempo.ts";
 import {
   type ClaveDerivacion,
   CLAVE_TEXTO_DERIVACION_CORPORATIVO,
+  CLAVE_TEXTO_DERIVACION_DESCUENTO,
   CLAVE_TEXTO_DERIVACION_DURA_GENERICA,
   CLAVE_TEXTO_DERIVACION_RECLAMO,
   CLAVE_TEXTO_DEVOLUCION_TARDIA,
@@ -256,7 +257,8 @@ export const derivarAPersona: Herramienta<Args> = {
     let usoRespaldo = false;
     const claveFija = TEXTO_FIJO_DEL_MOTIVO[args.motivo];
     if (sinDespedida) {
-      ({ texto: textoAlCliente, usoRespaldo } = await textoDeDerivacion(ctx.db, CLAVE_TEXTO_DERIVACION_RECLAMO));
+      const clave = args.motivo === "descuento" ? CLAVE_TEXTO_DERIVACION_DESCUENTO : CLAVE_TEXTO_DERIVACION_RECLAMO;
+      ({ texto: textoAlCliente, usoRespaldo } = await textoDeDerivacion(ctx.db, clave));
     } else if (claveFija) {
       ({ texto: textoAlCliente, usoRespaldo } = await textoDeDerivacion(ctx.db, claveFija));
     } else if (mensaje) {

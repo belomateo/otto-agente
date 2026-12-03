@@ -20,7 +20,7 @@ export const TEXTO_COMO_FUNCIONA_RESPALDO = `😊 Te contamos cómo funciona el 
 
 2️⃣ Elegís tu look con el asesoramiento de nuestro equipo. Realizamos los ajustes de sastrería necesarios para que te quede impecable.
 
-3️⃣ Prueba final y retiro: retirás el traje listo para usar el día anterior al evento y lo devolvés el día hábil siguiente.
+3️⃣ Prueba final y retiro: retirás el traje listo para usar el último día hábil antes del evento (de lunes a viernes) y lo devolvés el día hábil siguiente.
 
 ✨ Te recomendamos venir entre 7 y 60 días antes del evento para elegir con tranquilidad.
 

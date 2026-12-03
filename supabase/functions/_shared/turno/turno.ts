@@ -2,7 +2,7 @@
 // Meta) y, en Fase 2, el worker real (logica): el mismo código, dos entradas.
 //
 // Esto es la ORQUESTA; cada pieza vive en su propio archivo y ya tiene sus tests propios:
-// derivación por evento inminente (derivacion_dura.ts), extractor (../llm/), el bucle de
+// extractor (../llm/), el bucle de
 // herramientas (../llm/principal.ts), barandillas (../barandillas/), traza y herramientas
 // (../herramientas/). Acá se decide el ORDEN y qué hacer con lo que devuelve cada una — nada de
 // lógica de negocio nueva.
@@ -30,7 +30,6 @@ import { mensajesDeEfectos } from "../herramientas/efectos.ts";
 import { sinAnuncioDePase } from "./anuncio_de_pase.ts";
 import { esCierreCortes } from "./cierre_cortes.ts";
 import {
-  avisoEventoCercano,
   type ClaveDerivacion,
   CLAVE_TEXTO_DERIVACION_CORPORATIVO,
   CLAVE_TEXTO_DERIVACION_DURA_GENERICA,
@@ -58,8 +57,6 @@ import { trazaNueva } from "../traza.ts";
 import type { AccesoStorage } from "../whatsapp/medios.ts";
 import { contextoDeHerramientas } from "./contexto_herramientas.ts";
 import { armarContextoDelTurno, UMBRAL_DIAS_REPRESENTACION } from "./contexto.ts";
-import { derivacionDuraPorEventoInminente } from "./derivacion_dura.ts";
-import { turnoActivoDelCliente } from "../herramientas/turnos.ts";
 import { leerHistorial, ultimoMensajeAntesDe, type MensajeChat } from "./historial.ts";
 import { pidePersonaPorPalabraClave } from "./pide_persona.ts";
 import { CLAVE_TEXTO_COMO_FUNCIONA, pideInformacionGeneral, saludoDeLucia, TEXTO_COMO_FUNCIONA_RESPALDO } from "./informacion_general.ts";
@@ -350,27 +347,9 @@ async function turnoConRafaga(db: Db, p: ParametrosTurno, rafaga: Rafaga, limite
       resultado = quedarseCalladaDerivada();
       return resultado;
     }
-    // 29/10 (Emi): con un turno ya dado, el evento cerca no corta: Lucía lo puede mover o cancelar.
-    const dura = (await turnoActivoDelCliente(db, p.clienteId, p.ahora)) ? null : derivacionDuraPorEventoInminente(ficha.fecha_evento, p.ahora, p.tz);
-    if (dura) {
-      if (p.yaDerivada) {
-        // Ya está derivada: no se vuelve a derivar por esto — sigue el turno normal, Lucía contesta.
-        eventos.push({
-          tipo: "pensamiento",
-          detalle: { etapa: "derivada-sigue", motivo: dura.motivo, porQue: `${dura.porQue}, pero la charla ya está derivada: no se deriva de nuevo, sigue contestando` },
-        });
-      } else {
-        // 17/11 (Sofía): ya no se deriva. Se le dice una vez que se acerque al local (avisoEventoCercano); si ya se le
-        // dijo, sigue el turno normal y Lucía contesta lo demás.
-        const { texto, usoRespaldo } = await avisoEventoCercano(db, p.conversacionId, p.ahora);
-        if (usoRespaldo) eventos.push({ tipo: "error", detalle: { etapa: "evento-cercano", error: `contexto_agente.${CLAVE_TEXTO_EVENTO_INMINENTE} está vacío, se usó el respaldo de código` } });
-        if (texto) {
-          eventos.push({ tipo: "pensamiento", detalle: { etapa: "evento-cercano", porQue: `${dura.porQue}: se le dice que se acerque al local, sin derivar` } });
-          resultado = { mensajesAlCliente: prepararParaEnviar([texto]), imagenes: [], derivo: false, bloqueadoPorVentana: false };
-          return resultado;
-        }
-      }
-    }
+    // 2/12 (Mateo): acá salía el aviso de «la agenda está completa, acercate al local» ANTES de leer el mensaje, con
+    // cualquier pregunta (si alquilan solo zapatos, a qué hora retirar uno ya alquilado). Ahora lo manda solo
+    // buscar_horarios / agendar_turno cuando el cliente pide turno con el evento hoy o mañana.
 
     historial = await leerHistorial(db, p.conversacionId, rafaga.desde);
     const ultimoNuestro = [...historial].reverse().find((m) => m.role === "assistant");

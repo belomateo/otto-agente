@@ -146,3 +146,11 @@ Deno.test("las de formato no llaman a ningún LLM: son funciones sincrónicas de
   }
 });
 
+
+// 2/12 (Sofía): el texto de reclamo dice que es un agente de IA y da el teléfono del local. Lo pidió la dueña,
+// así que ninguna barandilla tiene que frenarlo ni rehacerlo (ni menciona_ia ni precio_sin_herramienta).
+Deno.test("el texto fijo de reclamo con el teléfono del local sale tal cual", async () => {
+  const texto = "Disculpá las molestias, lo vamos a solucionar lo más pronto posible. Soy un agente de IA y solo doy turnos: por cualquier cuestión urgente, llamá al local al +54 9 341 253-5409.";
+  const r = await aplicarBarandillas(entrada(texto, { mensajeCliente: "esto es una vergüenza, me dieron el traje roto", traza: traza({ herramientas: ["derivar_a_persona"] }) }));
+  assertEquals([r.decision, r.saltos, r.texto], ["enviar", [], texto]);
+});

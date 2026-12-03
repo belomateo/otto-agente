@@ -222,6 +222,11 @@ export function conTopeDeProbadores(franjas: Franja[], tope: number | null): Fra
   return franjas.map((f) => ({ ...f, probadores: Math.min(f.probadores, tope) }));
 }
 
+// La prueba final (2/12, Sofía): todos los probadores del local y uno más, solo para ella (0125).
+export function conProbadorExtra(franjas: Franja[], cantidadProbadores: number): Franja[] {
+  return franjas.map((f) => ({ ...f, probadores: cantidadProbadores + 1 }));
+}
+
 // Los días de confección salen de configuracion_agenda si la columna existe (la agrega paneles,
 // que es el dueño de esa tabla) y, mientras no exista, del valor que fijó Mateo. Se lee
 // así y no con un número fijo para que la dueña lo pueda cambiar desde el panel sin tocar código.
@@ -259,7 +264,7 @@ async function ventanaPruebaFinal(db: Db): Promise<{ desde: number; hasta: numbe
 
 async function leerReglas(db: Db, tipo: TipoTurno): Promise<ReglasAgenda> {
   const [config] = await db.consulta(
-    "select escalonado_min, dias_reserva_urgencia from configuracion_agenda limit 1",
+    "select escalonado_min, dias_reserva_urgencia, cantidad_probadores from configuracion_agenda limit 1",
   );
   if (!config) throw new Error("configuracion_agenda está vacía: la agenda no puede calcular huecos.");
   const [duracion] = await db.consulta("select duracion_min from duraciones_turno where tipo = $1", [tipo]);
@@ -277,7 +282,9 @@ async function leerReglas(db: Db, tipo: TipoTurno): Promise<ReglasAgenda> {
     const [lim] = await db.consulta("select probadores_lucia from configuracion_agenda limit 1");
     tope = lim?.probadores_lucia === null || lim?.probadores_lucia === undefined ? null : Number(lim.probadores_lucia);
   }
-  const franjas = conTopeDeProbadores(todas, tope);
+  // 2/12 (Sofía): la prueba final no se adelanta nunca; ese día toma turnos en todos los probadores
+  // del local, sin el tope de Lucía ni el de la franja, y en uno más solo para ella (0125).
+  const franjas = tipo === "prueba_final" ? conProbadorExtra(todas, Number(config.cantidad_probadores)) : conTopeDeProbadores(todas, tope);
 
   // dias_simultaneos: columna de la migración 0068. Si la migración todavía no se aplicó,
   // la columna no existe y usamos [] (sin días simultáneos) hasta que se aplique.

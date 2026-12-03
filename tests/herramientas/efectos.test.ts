@@ -252,8 +252,11 @@ prueba("derivar_a_persona con motivo descuento o reclamo reemplaza la despedida 
   const r = await ejecutarHerramienta("derivar_a_persona", { motivo: "descuento", mensaje_al_cliente: "Le paso tu consulta al equipo." }, ctx);
   esOk(r);
   assert((r.efectos?.mensajesAlCliente?.length ?? 0) > 0, "el cliente recibe el texto fijo, no queda mudo");
-  const { valor: textoReclamo } = await fila(sql, "select valor from contexto_agente where clave = 'texto_derivacion_reclamo'");
+  const { valor: textoReclamo } = await fila(sql, "select valor from contexto_agente where clave = 'texto_derivacion_descuento'");
   assertEquals(r.efectos?.mensajesAlCliente, [textoReclamo]);
+  // 2/12: el de reclamo tiene su propio texto, con el teléfono del local (0126).
+  const rec = await ejecutarHerramienta("derivar_a_persona", { motivo: "reclamo", mensaje_al_cliente: "Le paso tu consulta al equipo." }, ctx);
+  assertMatch(String(rec.efectos?.mensajesAlCliente?.[0] ?? ""), /\+54 9 341 253-5409/);
 });
 
 // El otro camino mudo que encontró la auditoría del 19/9: un motivo que SÍ permite despedida
@@ -276,6 +279,6 @@ prueba("derivar_a_persona con la fila de contexto_agente vacía cae al respaldo 
   await sql.query("update contexto_agente set valor = '' where clave = 'texto_derivacion_reclamo'");
   const r = await ejecutarHerramienta("derivar_a_persona", { motivo: "reclamo", mensaje_al_cliente: "Le paso tu consulta al equipo." }, ctx);
   esOk(r);
-  assertEquals(r.efectos?.mensajesAlCliente, ["Te leo. Esto lo sigue alguien del local: en un rato te escriben."]);
+  assertEquals(r.efectos?.mensajesAlCliente, ["Disculpá las molestias, lo vamos a solucionar lo más pronto posible. Soy un agente de IA y solo doy turnos: por cualquier cuestión urgente, llamá al local al +54 9 341 253-5409."]);
   assertMatch(String(r.datos?.falta ?? ""), /vacía/);
 });

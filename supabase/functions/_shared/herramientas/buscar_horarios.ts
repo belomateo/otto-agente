@@ -73,8 +73,9 @@ export const buscarHorarios: Herramienta<Args> = {
     "alternativas. tipo_turno: graduado, novio o invitado según quién se viste. Si se prueban dos personas, doble " +
     "(dura el doble); si son tres, triple. Un acompañante que no se prueba no cuenta. Para sumar a alguien a un turno que ya " +
     "tiene, buscá con doble (o triple) a esa misma hora con fecha_hora y movelo con cambiar_turno y el tipo nuevo. prueba_final solo para la prueba del día " +
-    "anterior al evento (también para retirar el traje): mandá la fecha del evento y el día y los horarios los pone " +
-    "la agenda (el último día abierto antes del evento, en el horario de prueba final); no ofrezcas otro día. Mandá la fecha " +
+    "anterior al evento (también para retirar el traje), y es prueba_final aunque vengan dos o tres: nunca doble ni triple. Mandá la fecha del evento y el día y los horarios los pone " +
+    "la agenda (el último día abierto antes del evento, en el horario de prueba final); no ofrezcas otro día ni la adelantes: el traje todavía no está listo. " +
+    "Si el cliente pide hacerla antes, no lo decidas vos: solo con autorización del personal del local, así que pasá la charla con dato_no_encontrado. Mandá la fecha " +
     "del evento si la sabés. Si el evento es hoy, mañana o pasado mañana, no devuelve huecos: el sistema le pasa solo el teléfono " +
     "del local para que lo resuelva directo, y vos no escribís nada más. Pedí como mucho dos semanas por vez. Si el cliente eligió día y hora, " +
     "mandalos en fecha_hora: se comprueba ese horario exacto y no se pide mail. Si está libre, ejecutá " +
@@ -112,6 +113,11 @@ export const buscarHorarios: Herramienta<Args> = {
     const ficha = await leerFicha(ctx.db, ctx.cliente.id);
     const fechaEvento = args.fecha_evento ?? ficha.fecha_evento;
     if (fechaEvento) ctx.traza.reservaSinFechaEvento = false; // ya la sabe: el freno de abajo no aplica
+    // 2/12 (Sofía): sin la fecha del evento la prueba final se buscaba en cualquier día y quedaba antes de que
+    // el traje estuviera listo. Su día sale del evento, así que sin él no se busca.
+    if (tipo === "prueba_final" && !fechaEvento) {
+      return rechazo("prueba_final_sin_fecha_evento", "La prueba final va el último día hábil antes del evento. Preguntale la fecha exacta del evento y buscá de nuevo con fecha_evento.");
+    }
     if (fechaEvento && fechaEvento < hoy) {
       return rechazo("fecha_evento_pasada", `La fecha del evento (${fechaEvento}) ya pasó. Confirmala con el cliente.`);
     }
@@ -157,7 +163,9 @@ export const buscarHorarios: Herramienta<Args> = {
       hasta,
       tipo,
       ahora: ctx.ahora,
-      fechaEvento: paraMover ? null : fechaEvento,
+      // 2/12 (Sofía): al mover, sin fecha de evento se ofrecían días anteriores; la prueba final la lleva
+      // siempre, así queda en su día (el último hábil antes del evento) y nunca se adelanta.
+      fechaEvento: paraMover && tipo !== "prueba_final" ? null : fechaEvento,
     });
     if (agenda.derivar === "evento_inminente") return await avisarPorEventoCercano(ctx);
 
