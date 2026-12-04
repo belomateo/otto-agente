@@ -197,6 +197,16 @@ prueba("reprogramar_turno rechaza un turno que ya no está activo", async ({ ctx
   esRechazo(r, "turno_no_activo");
 });
 
+// 4/12 (Sofía): Lucía movió una prueba final una hora antes y el traje no estaba listo.
+prueba("reprogramar_turno no mueve una prueba final, ni una hora antes el mismo día", async ({ ctx, sql, clienteId }) => {
+  const turno = await crearTurno(sql, { clienteId, inicio: local(JUEVES, "13:15"), tipo: "prueba_final", minutos: 15 });
+  ctx.traza.huecosOfrecidos.push({ ...hueco(JUEVES, "12:15", 15), tipo: "prueba_final" });
+  const r = await ejecutarHerramienta("cambiar_turno", { accion: "mover", turno_id: turno, fecha_hora: iso(JUEVES, "12:15"), motivo: null }, ctx);
+  esRechazo(r, "prueba_final_no_se_mueve");
+  const t = await fila(sql, "select inicio from turnos where id = $1", [turno]);
+  assertEquals(new Date(t.inicio).getTime(), local(JUEVES, "13:15").getTime());
+});
+
 // ── cancelar_turno ───────────────────────────────────────────────────────────────────────
 
 prueba("cancelar_turno rechaza un turno de otro cliente", async ({ ctx, sql }) => {

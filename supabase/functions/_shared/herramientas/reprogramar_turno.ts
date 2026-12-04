@@ -44,6 +44,15 @@ export const reprogramarTurno: Herramienta<Args> = {
         `Ese turno ya no está activo (estado ${t.estado}) y no se mueve. Si quiere venir, buscá horarios y agendá uno nuevo.`,
       );
     }
+    // 4/12 (Sofía, audio): Lucía movió la prueba final de Benjamín una hora antes y el traje no estaba listo (no
+    // había vuelto de tintorería ni de sastrería). La prueba final no la mueve Lucía: la ve el equipo.
+    if (t.tipo === "prueba_final") {
+      return rechazo(
+        "prueba_final_no_se_mueve",
+        "La prueba final no se cambia de día ni de horario: el traje queda listo para ese turno. No le ofrezcas otros " +
+          "horarios: decile que lo ve el equipo del local y pasá la charla con derivar_a_persona (dato_no_encontrado).",
+      );
+    }
     const ficha = await leerFicha(ctx.db, ctx.cliente.id);
     // 29/10 (Emi): con el evento cerca el turno se puede mover igual, pero a un día antes del evento.
     const inminente = esEventoInminente(ficha.fecha_evento, ctx.ahora, ctx.tz);
