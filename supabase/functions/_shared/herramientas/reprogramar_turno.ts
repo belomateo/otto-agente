@@ -50,7 +50,7 @@ export const reprogramarTurno: Herramienta<Args> = {
       return rechazo(
         "prueba_final_no_se_mueve",
         "La prueba final no se cambia de día ni de horario: el traje queda listo para ese turno. No le ofrezcas otros " +
-          "horarios: decile que lo ve el equipo del local y pasá la charla con derivar_a_persona (dato_no_encontrado).",
+          "horarios: decile que el cambio lo tiene que consultar con el equipo y pasá la charla con derivar_a_persona (dato_no_encontrado).",
       );
     }
     const ficha = await leerFicha(ctx.db, ctx.cliente.id);
