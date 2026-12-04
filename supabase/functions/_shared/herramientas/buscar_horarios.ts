@@ -72,12 +72,11 @@ export const buscarHorarios: Herramienta<Args> = {
     "ofrecé tres si hay lugar (en días distintos, mañana y tarde), nunca más de tres. Si esos días no tienen lugar, busca sola los más cercanos y los devuelve en " +
     "alternativas. tipo_turno: graduado, novio o invitado según quién se viste. Si se prueban dos personas, doble " +
     "(dura el doble); si son tres, triple. Un acompañante que no se prueba no cuenta. Para sumar a alguien a un turno que ya " +
-    "tiene, buscá con doble (o triple) a esa misma hora con fecha_hora y movelo con cambiar_turno y el tipo nuevo. prueba_final solo para la prueba del día " +
-    "anterior al evento (también para retirar el traje), y es prueba_final aunque vengan dos o tres: nunca doble ni triple. Mandá la fecha del evento y el día y los horarios los pone " +
-    "la agenda (el último día abierto antes del evento, en el horario de prueba final); no ofrezcas otro día ni la adelantes: el traje todavía no está listo. " +
-    "Si el cliente pide hacerla antes, no lo decidas vos: solo con autorización del personal del local, así que pasá la charla con dato_no_encontrado. Mandá la fecha " +
-    "del evento si la sabés. Si el evento es hoy, mañana o pasado mañana, no devuelve huecos: el sistema le pasa solo el teléfono " +
-    "del local para que lo resuelva directo, y vos no escribís nada más. Pedí como mucho dos semanas por vez. Si el cliente eligió día y hora, " +
+    "tiene, buscá con doble (o triple) a esa misma hora con fecha_hora y movelo con cambiar_turno y el tipo nuevo. prueba_final es la prueba final con el retiro, " +
+    "y es prueba_final aunque vengan dos o tres: nunca doble ni triple. Para la prueba final mandá la fecha del evento: el día (el último " +
+    "hábil antes del evento) y los horarios los pone la agenda. Una prueba final agendada no se cambia: si la quiere cambiar, pasá la charla " +
+    "con dato_no_encontrado. Mandá la fecha del evento si la sabés. Si el evento es hoy, mañana o pasado mañana, no devuelve huecos: el " +
+    "sistema le manda solo el aviso de que se acerque al local, y vos no escribís nada más. Pedí como mucho dos semanas por vez. Si el cliente eligió día y hora, " +
     "mandalos en fecha_hora: se comprueba ese horario exacto y no se pide mail. Si está libre, ejecutá " +
     "agendar_turno inmediatamente. Si no conocés el tipo, mandá null: usa la duración de invitado.",
   parametros: objeto({
