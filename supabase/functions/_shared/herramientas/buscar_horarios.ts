@@ -74,8 +74,8 @@ export const buscarHorarios: Herramienta<Args> = {
     "(dura el doble); si son tres, triple. Un acompañante que no se prueba no cuenta. Para sumar a alguien a un turno que ya " +
     "tiene, buscá con doble (o triple) a esa misma hora con fecha_hora y movelo con cambiar_turno y el tipo nuevo. prueba_final es la prueba final con el retiro, " +
     "y es prueba_final aunque vengan dos o tres: nunca doble ni triple. Para la prueba final mandá la fecha del evento: el día (el último " +
-    "hábil antes del evento) y los horarios los pone la agenda. Una prueba final agendada no se cambia: si la quiere cambiar, pasá la charla " +
-    "con dato_no_encontrado. Mandá la fecha del evento si la sabés. Si el evento es hoy, mañana o pasado mañana, no devuelve huecos: el " +
+    "hábil antes del evento) y los horarios los pone la agenda. Una prueba final agendada no se cambia: si la quiere cambiar, decile que lo tiene que consultar con el " +
+    "equipo y pasá la charla con dato_no_encontrado. Mandá la fecha del evento si la sabés. Si el evento es hoy, mañana o pasado mañana, no devuelve huecos: el " +
     "sistema le manda solo el aviso de que se acerque al local, y vos no escribís nada más. Pedí como mucho dos semanas por vez. Si el cliente eligió día y hora, " +
     "mandalos en fecha_hora: se comprueba ese horario exacto y no se pide mail. Si está libre, ejecutá " +
     "agendar_turno inmediatamente. Si no conocés el tipo, mandá null: usa la duración de invitado.",
