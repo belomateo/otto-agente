@@ -599,14 +599,24 @@ async function retomaPorPedidoDeTurno(db: Db, conversacionId: string): Promise<b
 // mensajes de los últimos 15 minutos; lo anterior a eso es la última interacción.
 const ARCHIVO_MS = 48 * 60 * 60 * 1000;
 
+// La última interacción es lo anterior a la ráfaga o, si ya le contestamos después, esa respuesta. 5/12 (Guillermina):
+// sin mirar las respuestas, cada mensaje de los primeros 15 minutos contaba como «volvió», cerraba la derivación
+// recién hecha y Lucía seguía hablando (le ofreció adelantar la prueba final).
+export function volvioTrasElArchivo(f: { ahora: string | null; antes: string | null; respuesta: string | null }): boolean {
+  const ultima = Math.max(f.antes ? Date.parse(f.antes) : 0, f.respuesta ? Date.parse(f.respuesta) : 0);
+  return !!f.ahora && !!f.antes && Date.parse(f.ahora) - ultima >= ARCHIVO_MS;
+}
+
 async function volvioDespuesDelArchivo(db: Db, conversacionId: string): Promise<boolean> {
-  const [f] = await db.consulta<{ antes: string | null; ahora: string | null }>(
-    `select (select max(enviado_at)::text from mensajes where conversacion_id = $1::uuid
-               and enviado_at < (select max(enviado_at) from mensajes where conversacion_id = $1::uuid and direccion = 'entrante') - interval '15 minutes') as antes,
-            (select max(enviado_at)::text from mensajes where conversacion_id = $1::uuid and direccion = 'entrante') as ahora`,
+  const [f] = await db.consulta<{ antes: string | null; ahora: string | null; respuesta: string | null }>(
+    `with u as (select max(enviado_at) as ahora from mensajes where conversacion_id = $1::uuid and direccion = 'entrante')
+     select (select max(enviado_at)::text from mensajes where conversacion_id = $1::uuid and enviado_at < u.ahora - interval '15 minutes') as antes,
+            (select max(enviado_at)::text from mensajes where conversacion_id = $1::uuid and direccion = 'saliente' and enviado_at < u.ahora) as respuesta,
+            u.ahora::text as ahora
+       from u`,
     [conversacionId],
   );
-  if (!f?.antes || !f.ahora || Date.parse(f.ahora) - Date.parse(f.antes) < ARCHIVO_MS) return false;
+  if (!f || !volvioTrasElArchivo(f)) return false;
   await db.consulta("update conversaciones set estado = 'activa', lucia_activa = true where id = $1::uuid", [conversacionId]);
   await db.consulta(
     "update derivaciones set estado = 'atendida', atendida_at = now(), atendida_por = 'vencida: 48 hs sin mensajes' where conversacion_id = $1::uuid and estado = 'pendiente'",
