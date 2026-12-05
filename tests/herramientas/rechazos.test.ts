@@ -175,11 +175,11 @@ prueba("reprogramar_turno rechaza un turno de otro cliente", async ({ ctx, sql, 
 });
 
 prueba("reprogramar_turno rechaza un hueco que no salió de buscar_horarios en este turno", async ({ ctx, sql, clienteId }) => {
-  const turno = await crearTurno(sql, { clienteId, inicio: local(SABADO, "10:00") });
+  const turno = await crearTurno(sql, { clienteId, inicio: local(MARTES, "10:00") });
   const r = await ejecutarHerramienta("cambiar_turno", { accion: "mover", turno_id: turno, fecha_hora: iso(JUEVES, "11:00"), motivo: null }, ctx);
   esRechazo(r, "hueco_no_ofrecido");
   const t = await fila(sql, "select inicio from turnos where id = $1", [turno]);
-  assertEquals(new Date(t.inicio).getTime(), local(SABADO, "10:00").getTime());
+  assertEquals(new Date(t.inicio).getTime(), local(MARTES, "10:00").getTime());
 });
 
 prueba("reprogramar_turno rechaza un hueco fuera de horario aunque esté en la traza", async ({ ctx, sql, clienteId }) => {
@@ -205,6 +205,17 @@ prueba("reprogramar_turno no mueve una prueba final, ni una hora antes el mismo 
   esRechazo(r, "prueba_final_no_se_mueve");
   const t = await fila(sql, "select inicio from turnos where id = $1", [turno]);
   assertEquals(new Date(t.inicio).getTime(), local(JUEVES, "13:15").getTime());
+});
+
+// 5/12 (Mateo): Lucía no adelanta turnos; pasarlo a más tarde sí (efectos.test.ts, revision_8_10.test.ts).
+prueba("reprogramar_turno no adelanta un turno, ni de día ni una hora el mismo día", async ({ ctx, sql, clienteId }) => {
+  const turno = await crearTurno(sql, { clienteId, inicio: local(JUEVES, "16:00") });
+  for (const [dia, hm] of [[MIERCOLES, "16:00"], [JUEVES, "15:00"]]) {
+    const r = await ejecutarHerramienta("cambiar_turno", { accion: "mover", turno_id: turno, fecha_hora: iso(dia, hm), motivo: null }, ctx);
+    esRechazo(r, "turno_no_se_adelanta");
+  }
+  const t = await fila(sql, "select inicio from turnos where id = $1", [turno]);
+  assertEquals(new Date(t.inicio).getTime(), local(JUEVES, "16:00").getTime());
 });
 
 // ── cancelar_turno ───────────────────────────────────────────────────────────────────────

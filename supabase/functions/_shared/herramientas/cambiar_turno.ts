@@ -22,7 +22,8 @@ export const cambiarTurno: Herramienta<Args> = {
   descripcion: "Confirma, mueve o cancela un turno que el cliente YA tiene (el turno_id está en sus turnos, en el " +
     "contexto). accion=confirmar: cuando te dice que sí, que confirma, que ahí va a estar, o cualquier forma de " +
     "decir que sigue en pie, aunque no use la palabra 'confirmar' y aunque responda al recordatorio; no preguntes " +
-    "de más. accion=mover: a otro horario que el cliente eligió; antes, en este mismo turno, llamá a " +
+    "de más. accion=mover: a un horario posterior que el cliente eligió (un turno no se adelanta: si lo quiere antes, " +
+    "pasá la charla); antes, en este mismo turno, llamá a " +
     "buscar_horarios con el tipo de ese turno y mandá en fecha_hora una de las que devolvió, tal cual; nunca " +
     "agendes uno nuevo encima del que ya tiene. accion=cancelar: cuando no va a venir y no quiere otro horario; " +
     "mandá en motivo por qué, con sus palabras, y ofrecele buscar otro día. La confirmación de un turno confirmado " +
