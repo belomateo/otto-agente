@@ -125,6 +125,14 @@ export const buscarHorarios: Herramienta<Args> = {
     const paraMover = esEventoInminente(fechaEvento, ctx.ahora, ctx.tz) && (await turnoActivoDelCliente(ctx.db, ctx.cliente.id, ctx.ahora)) !== null;
     if (esEventoInminente(fechaEvento, ctx.ahora, ctx.tz) && !paraMover) {
       if (args.fecha_evento) await actualizarFicha(ctx.db, ctx.cliente.id, { fecha_evento: args.fecha_evento });
+      // 3/12 (Walter): ya alquiló y venía a retirar; el aviso de «acercate por orden de llegada» es para alquilar.
+      if (tipo === "prueba_final") {
+        return rechazo(
+          "prueba_final_sin_turno_aca",
+          "Ya alquiló y la prueba final es en estos días, pero su turno no figura acá: no le ofrezcas horarios ni le digas " +
+            "que no tiene turno. Si no sabés a nombre de quién está, preguntáselo; con eso, pasá la charla con dato_no_encontrado.",
+        );
+      }
       return await avisarPorEventoCercano(ctx);
     }
 

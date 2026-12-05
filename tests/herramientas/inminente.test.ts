@@ -19,6 +19,7 @@ import {
   contar,
   crearTurno,
   esOk,
+  esRechazo,
   fila,
   hueco,
   iso,
@@ -82,6 +83,15 @@ prueba("buscar_horarios con el evento mañana (en la ficha) deriva en código y 
   assertEquals(ctx.traza.huecosOfrecidos, []);
   esOk(r);
   assert(!("huecos" in r.datos));
+});
+
+// 3/12 (Walter): ya alquiló, la prueba final es mañana y su turno no figura acá. El aviso de «acercate por orden de
+// llegada» es para alquilar: a él no le sirve. Lucía tiene que pasar la charla, como con cualquier turno que no figura.
+prueba("prueba final con el evento mañana y sin turno acá: no manda el aviso de evento cercano", async ({ ctx, sql, conversacionId, agenda }) => {
+  const r = await buscar(ctx, LUNES, LUNES, "prueba_final", MARTES);
+  esRechazo(r, "prueba_final_sin_turno_aca");
+  assertEquals(agenda.pedidos.length, 0);
+  assertEquals(await contar(sql, "select count(*)::int as n from mensajes where conversacion_id = $1", [conversacionId]), 0);
 });
 
 prueba("buscar_horarios con el evento hoy (lo manda el modelo) deriva y deja la fecha en la ficha", async ({ ctx, sql, clienteId, conversacionId }) => {
@@ -149,8 +159,10 @@ Deno.test({
         assert(f && String(f.valor).trim().length > 0, `falta ${clave} en contexto_agente`);
         assert(!/(^|[^\p{L}])no([^\p{L}]|$)/iu.test(String(f.valor)), `${clave} dice que no: ${f.valor}`);
         // 17/11: el de evento cercano lleva {horario}, que se completa con el horario de la agenda antes de enviarse.
-        const texto = String(f.valor).replace("{horario}", describirHorarios(await leerHorarioDelLocal(dbDesde(sql)), []).local);
+        const horario = describirHorarios(await leerHorarioDelLocal(dbDesde(sql)), []);
+        const texto = String(f.valor).replace("{horario}", horario.local);
         const traza = trazaNueva();
+        traza.horasDevueltas.push(...horario.horas); // en producción el turno las siembra con el horario del contexto
         traza.llamadas.push({ herramienta, argumentos: {}, ok: true });
         const b = await aplicarBarandillas({
           texto, traza, ahora: AHORA, ultimoMensajeClienteAt: AHORA, esPrimerMensaje: false, nombreCliente: null,

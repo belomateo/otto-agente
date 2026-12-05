@@ -106,7 +106,8 @@ export type FichaDeCliente = {
   cliente: Fila<'clientes'>;
   datos: DatosFicha;
   resumen: string;
-  conversacion_abierta: string | null;
+  /** La charla más reciente, cerrada o no: el botón «Ver charla» de la ficha (5/12, Sofía no encontraba la de Guillermina). */
+  ultima_charla: string | null;
   turnos: { id: string; inicio: string; tipo: string; estado: string; probador: number; cuando: string; texto: string }[];
   notas: { id: string; autor: string; texto: string; creado_at: string }[];
   /** Línea de tiempo: 'hoy 09:41 · Último mensaje', 'sáb 10:00 · Turno · Novio · Probador 1 · Confirmado'. */
@@ -163,7 +164,7 @@ export async function obtenerCliente(db: ClienteDb, id: string): Promise<FichaDe
       color: c.color_preferido ?? '—',
     },
     resumen: resumenFicha(c, proximo?.inicio ?? null) || (c.dia_o_noche ? ETIQUETA_DIA_O_NOCHE[c.dia_o_noche] : ''),
-    conversacion_abierta: convs.find((v) => v.estado !== 'cerrada')?.id ?? null,
+    ultima_charla: convs.at(-1)?.id ?? null,
     turnos: listaTurnos,
     notas: notas.data ?? [],
     historial: eventosDeTiempo.map((e) => ({

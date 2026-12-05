@@ -5,6 +5,7 @@
 // editó la misma ficha mientras tanto, el servidor lo dice (409) y acá no se pisa nada. «Ver
 // versión anterior» trae el historial real y puede restaurar cualquier versión.
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Cargando } from '@/components/ui-otto/Cargando';
 import { EstadoError } from '@/components/ui-otto/EstadoError';
@@ -83,6 +84,12 @@ function Interior({ ficha, onRecargar }: { ficha: FichaDeCliente; onRecargar: ()
     <div className="flex min-h-0 w-drawer flex-none flex-col border-l border-borde bg-lino">
       <div className="flex items-baseline gap-2.5 border-b border-borde-suave px-5.5 pb-3.5 pt-5">
         <h2 className="flex-1 truncate font-serif text-xl font-semibold">{ficha.datos.nombre}</h2>
+        {/* La Bandeja trae solo las charlas más recientes: desde acá se abre cualquiera, aunque sea vieja. */}
+        {ficha.ultima_charla && (
+          <Link href={`/bandeja/charla?id=${ficha.ultima_charla}`} className="flex-none text-[14px] font-medium text-cobre underline-offset-2 hover:underline md:text-[13px]">
+            Ver charla
+          </Link>
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-3.5 overflow-y-auto px-5.5 py-4.5">
         <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">

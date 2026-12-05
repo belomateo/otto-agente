@@ -68,7 +68,7 @@ insert into fragmentos (id, tema, titulo, texto, editado_por) values
    'respuestas de Sofía 17/9'),
 
   ('a9f10000-0000-4000-8000-000000000701', 'anticipacion', 'Anticipación',
-   '¿Con cuánto tiempo conviene reservar? Lo ideal es venir a probarse entre 60 y 7 días antes del evento, así hay tiempo para elegir y para que la sastrería ajuste todo sin apuro. Lo que cuenta es el día de la visita al local: si entre la visita y el evento quedan menos de siete días, ya es con poco tiempo, pero igual llegás: siempre buscamos la forma, y conviene dejar el turno reservado ya. Si el evento es hoy o mañana, conviene acercarse cuanto antes al local: se atiende por orden de llegada, y no se puede asegurar que haya un traje en tu talle ni que lleguen a tiempo los arreglos.',
+   '¿Con cuánto tiempo conviene reservar? Lo ideal es venir a probarse entre 60 y 7 días antes del evento, así hay tiempo para elegir y para que la sastrería ajuste todo sin apuro. Lo que cuenta es el día de la visita al local: si entre la visita y el evento quedan menos de siete días, ya es con poco tiempo, pero igual llegás: siempre buscamos la forma, y conviene dejar el turno reservado ya. Si el evento es hoy o mañana, conviene acercarse cuanto antes al local: se atiende por orden de llegada, sin poder asegurar que haya un traje en tu talle ni que lleguen a tiempo los arreglos.',
    'seed H1.6'),
 
   ('a9f10000-0000-4000-8000-000000000801', 'accesorios', 'Completar el look: camisa, corbata, cinto y zapatos',

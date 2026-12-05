@@ -50,7 +50,7 @@
 -- toca solo mientras corren los probadores.
 insert into contexto_agente (clave, valor) values
   ('presentacion', 'Hola! Soy Lucía, del equipo de Mr Otto. Contame para qué evento necesitás el traje y para qué fecha es.'),
-  ('texto_evento_inminente', 'Como tu evento es en estos días, te recomiendo que te acerques cuanto antes al local, en España 764. El horario es: {horario} Te atienden por orden de llegada, aunque los turnos ya agendados tienen prioridad. El equipo va a hacer todo lo posible, pero no te podemos asegurar que haya un traje disponible en tu talle ni que lleguemos a tiempo con los arreglos: eso solo se puede ver personalmente en el local.'),
+  ('texto_evento_inminente', 'Como tu evento es en estos días, te recomiendo que te acerques cuanto antes al local, en España 764. El horario es: {horario} Te atienden por orden de llegada, aunque los turnos ya agendados tienen prioridad. El equipo va a hacer todo lo posible, aunque sin poder asegurarte que haya un traje disponible en tu talle ni que lleguemos a tiempo con los arreglos: eso solo se puede ver personalmente en el local.'),
   ('texto_derivacion_dura_generica', 'Te paso con alguien del equipo para que te ayude con esto. En un rato te escriben.'),
   ('texto_mensaje_no_soportado', 'Por ahora no puedo leer esto. ¿Me contás en un mensaje de texto qué necesitás? Así te ayudo enseguida.'),
   ('texto_derivacion_reclamo', 'Disculpá las molestias, lo vamos a solucionar lo más pronto posible. Soy un agente de IA y solo doy turnos: por cualquier cuestión urgente, llamá al local al +54 9 341 253-5409.'),

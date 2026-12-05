@@ -156,9 +156,9 @@ Deno.test("el texto fijo de reclamo con el teléfono del local sale tal cual", a
 });
 
 // 4/12 (Mateo): el aviso del evento cercano dice que se acerque al local por orden de llegada y que no se puede asegurar
-// traje en su talle ni que lleguen los arreglos. Es un texto fijo: «no te podemos asegurar» no es disponibilidad negada.
+// traje en su talle ni que lleguen los arreglos. Va sin la palabra «no» (regla de la casa: inminente.test.ts lo revisa en la base).
 Deno.test("el aviso de evento cercano sale tal cual", async () => {
-  const texto = "Como tu evento es en estos días, te recomiendo que te acerques cuanto antes al local, en España 764. El horario es: Lunes a viernes, de 10:00 a 19:00. Sábados, de 9:30 a 18:30. Domingos, cerrado. Te atienden por orden de llegada, aunque los turnos ya agendados tienen prioridad. El equipo va a hacer todo lo posible, pero no te podemos asegurar que haya un traje disponible en tu talle ni que lleguemos a tiempo con los arreglos: eso solo se puede ver personalmente en el local.";
+  const texto = "Como tu evento es en estos días, te recomiendo que te acerques cuanto antes al local, en España 764. El horario es: Lunes a viernes, de 10:00 a 19:00. Sábados, de 9:30 a 18:30. Domingos, cerrado. Te atienden por orden de llegada, aunque los turnos ya agendados tienen prioridad. El equipo va a hacer todo lo posible, aunque sin poder asegurarte que haya un traje disponible en tu talle ni que lleguemos a tiempo con los arreglos: eso solo se puede ver personalmente en el local.";
   const r = await aplicarBarandillas(entrada(texto, { mensajeCliente: "necesito un traje para mañana", traza: traza({ herramientas: ["buscar_horarios"], horas: ["10:00", "19:00", "09:30", "18:30"] }) }));
   assertEquals([r.decision, r.saltos, r.texto], ["enviar", [], texto]);
 });

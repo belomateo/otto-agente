@@ -47,7 +47,7 @@ export const CLAVE_TEXTO_DEVOLUCION_TARDIA = "texto_devolucion_tardia";
 // lee anuncia_sin_derivar como un pase sin ejecutar y descartaba el texto (ver turno.ts).
 const RESPALDOS = {
   [CLAVE_TEXTO_EVENTO_INMINENTE]:
-    "Como tu evento es en estos días, te recomiendo que te acerques cuanto antes al local, en España 764. El horario es: {horario} Te atienden por orden de llegada, aunque los turnos ya agendados tienen prioridad. El equipo va a hacer todo lo posible, pero no te podemos asegurar que haya un traje disponible en tu talle ni que lleguemos a tiempo con los arreglos: eso solo se puede ver personalmente en el local.",
+    "Como tu evento es en estos días, te recomiendo que te acerques cuanto antes al local, en España 764. El horario es: {horario} Te atienden por orden de llegada, aunque los turnos ya agendados tienen prioridad. El equipo va a hacer todo lo posible, aunque sin poder asegurarte que haya un traje disponible en tu talle ni que lleguemos a tiempo con los arreglos: eso solo se puede ver personalmente en el local.",
   [CLAVE_TEXTO_DERIVACION_DURA_GENERICA]: "Te paso con alguien del equipo para que te ayude con esto. En un rato te escriben.",
   [CLAVE_TEXTO_DERIVACION_RECLAMO]:
     "Disculpá las molestias, lo vamos a solucionar lo más pronto posible. Soy un agente de IA y solo doy turnos: por cualquier cuestión urgente, llamá al local al +54 9 341 253-5409.",
