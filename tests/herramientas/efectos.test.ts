@@ -18,6 +18,7 @@ import {
   iso,
   JUEVES,
   local,
+  MARTES,
   prueba,
   SABADO,
   soloEstosEnlaces,
@@ -94,7 +95,7 @@ prueba("agendar_turno: la lista no depende de condiciones ni mapa", async ({ ctx
 prueba("reprogramar_turno mueve la misma fila, vuelve a sin confirmar y mueve el evento", async ({ ctx, sql, clienteId, agenda, calendario }) => {
   await sql.query("update clientes set nombre = 'Juan', fecha_evento = $2 where id = $1", [clienteId, FECHA_EVENTO]);
   const turno = await crearTurno(sql, {
-    clienteId, inicio: local(SABADO, "10:00"), probador: 1, estado: "confirmado", confirmado: true, googleEventId: "evento-viejo",
+    clienteId, inicio: local(MARTES, "10:00"), probador: 1, estado: "confirmado", confirmado: true, googleEventId: "evento-viejo",
   });
   agenda.lista = [hueco(JUEVES, "16:00", 45, 3)];
   esOk(await buscar(ctx, JUEVES, JUEVES, "invitado"));
@@ -256,6 +257,7 @@ prueba("derivar_a_persona con motivo descuento o reclamo reemplaza la despedida 
   assertEquals(r.efectos?.mensajesAlCliente, [textoReclamo]);
   // 2/12: el de reclamo tiene su propio texto, con el teléfono del local (0126).
   const rec = await ejecutarHerramienta("derivar_a_persona", { motivo: "reclamo", mensaje_al_cliente: "Le paso tu consulta al equipo." }, ctx);
+  esOk(rec);
   assertMatch(String(rec.efectos?.mensajesAlCliente?.[0] ?? ""), /\+54 9 341 253-5409/);
 });
 

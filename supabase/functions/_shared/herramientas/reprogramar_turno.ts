@@ -1,7 +1,7 @@
 // reprogramar_turno(turno_id, fecha_hora) — mueve un turno del cliente (AGENTE.md § 4).
 // Toca el mundo. Precondiciones en código: el turno existe, es de este cliente y sigue activo;
 // si el evento es hoy o mañana no se mueve nada: se deriva en código (decisión #8); el hueco
-// nuevo es futuro, salió de buscar_horarios en este turno para el tipo del turno, entra en una
+// nuevo es futuro, no es antes que el turno (no se adelanta, 5/12), salió de buscar_horarios en este turno para el tipo del turno, entra en una
 // franja de turnos en un probador que toma turnos ahí, dura lo que corresponde y no cae
 // después del evento. Actualiza la misma fila (nunca crea otra encima), vuelve a "sin
 // confirmar", mueve el evento de Calendar y manda la confirmación nueva armada en código.
@@ -58,6 +58,14 @@ export const reprogramarTurno: Herramienta<Args> = {
     const inminente = esEventoInminente(ficha.fecha_evento, ctx.ahora, ctx.tz);
 
     const inicio = new Date(args.fecha_hora);
+    // 5/12 (Mateo): Lucía no adelanta turnos (cancelar y pasarlo a más tarde, sí): si lo quiere antes, lo ve el equipo.
+    if (inicio < t.inicio) {
+      return rechazo(
+        "turno_no_se_adelanta",
+        "Un turno no se adelanta. No le ofrezcas horarios anteriores: decile que adelantarlo lo tiene que consultar con el " +
+          "equipo y pasá la charla con derivar_a_persona (dato_no_encontrado). A un día u horario posterior sí se puede pasar.",
+      );
+    }
     if (inminente && fechaLocal(inicio, ctx.tz) >= ficha.fecha_evento!) {
       return rechazo("turno_despues_del_evento", "Con el evento tan cerca el turno tiene que quedar antes del día del evento. Ofrecé uno de buscar_horarios.");
     }
